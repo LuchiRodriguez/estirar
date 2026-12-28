@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Estirar</title>
+<meta name="claude:search" content="Una app de estiramientos guiados, en versión corta de 7 minutos y completa de 18. Un maniquí 3D gris hace cada movimiento sobre fondo oscuro, con el músculo que trabaja en naranja y flechas verdes que muestran por dónde ir. Marca cuándo inhalar y exhalar con voz, solo sonidos o silencio, y se puede pausar, saltar y girar la figura.">
+<meta name="theme-color" content="#07070a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Estirar">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-vista="inicio">
+<div class="escena" aria-hidden="true"><div id="aire"></div><canvas id="figura"></canvas><svg id="flechas"></svg></div>
+
+<header id="barra">
+  <button id="salir" class="redondo" aria-label="Terminar y volver"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="avance" role="img" aria-label="Avance"></div>
+  <button id="cambiarModo" class="pastilla"></button>
+</header>
+
+<main>
+  <section id="inicio">
+    <h1>Estirar</h1>
+    <fieldset id="rutinas"><legend>Rutina</legend></fieldset>
+    <div id="lista" role="group" aria-label="Movimientos"></div>
+    <p id="detalle" aria-live="polite"></p>
+    <fieldset id="modos"><legend>Guía</legend></fieldset>
+    <button id="empezar" class="grande">Empezar</button>
+  </section>
+
+  <section id="sesion" hidden>
+    <p id="nombre"></p>
+    <h2 id="fase" aria-live="off"></h2>
+    <p id="texto"></p>
+    <div id="puntos" role="img"></div>
+    <nav>
+      <button id="atras" class="redondo" aria-label="Volver a empezar este movimiento"><svg viewBox="0 0 24 24"><path d="M7 5v14M19 5L9 12l10 7z"/></svg></button>
+      <button id="pausa" class="redondo mayor" aria-label="Pausar"><svg viewBox="0 0 24 24"><path class="i-pausa" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
+      <button id="seguir" class="redondo" aria-label="Pasar al siguiente"><svg viewBox="0 0 24 24"><path d="M17 5v14M5 5l10 7-10 7z"/></svg></button>
+    </nav>
+  </section>
+
+  <section id="final" hidden>
+    <h2>Listo</h2><p>Que tengas un lindo día.</p>
+    <button id="volver" class="grande">Volver al inicio</button>
+  </section>
+</main>
+<p id="aviso" role="status"></p>
+<script type="module" src="app.js"></script>
+</body>
+</html>
