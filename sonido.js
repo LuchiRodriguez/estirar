@@ -58,7 +58,7 @@ export function crearSonido(alFallar) {
       if (p.tipo !== 'resp') { callarTono(.6); campana(); }
       else if (p.exhala) tono(TOPE, PISO, resta); else tono(PISO, TOPE, resta);
     },
-    fin() { if (modo === 'silencio' || !ctx) return; callarTono(.8); campana(); if (modo === 'elena') decir('fin'); },
+    fin(frase) { if (modo === 'silencio' || !ctx) return; callarTono(.8); campana(); if (modo === 'elena') decir(frase); },
     pausa() { pedido++; callarVoz(); callarTono(.2); },
   };
 }

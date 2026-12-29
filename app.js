@@ -1,6 +1,6 @@
 import { esqueleto } from './cuerpo.js';
 import { pintor, campoDe, enPantalla } from './pintor.js';
-import { MOVIMIENTOS, GRUPOS, RUTINAS } from './movimientos.js';
+import { TODOS, GRUPOS, RUTINAS } from './rutinas.js';
 import { armarSesion, conLado, cuadroDe, muestra, flechasDe, entre } from './sesion.js';
 import { MODOS, crearSonido } from './sonido.js';
 
@@ -13,30 +13,31 @@ let avisoT;
 const avisar = t => { $('aviso').textContent = t; clearTimeout(avisoT); avisoT = setTimeout(() => $('aviso').textContent = '', 5000); };
 const sonido = crearSonido(() => avisar('No pude cargar la voz. Seguí con el texto.'));
 const zonas = new Map(), zonaDe = (mov, izq) => { const k = mov.id + izq; if (!zonas.has(k)) zonas.set(k, campoDe(mov.zonas, izq)); return zonas.get(k); };
-const lados = mov => mov.lados ? ', cada lado' : '';
+const lados = mov => mov.lados ? ', cada lado' : mov.alterna ? ', un lado y el otro' : '';
 
-const st = { vista: 'inicio', rutina: 'corta', elegido: MOVIMIENTOS[0], i: 0, t: 0, corre: false, giro: 0, muestra: 0 };
+const st = { vista: 'inicio', rutina: 'corta', elegido: TODOS[0], i: 0, t: 0, corre: false, giro: 0, muestra: 0 };
 let PASOS = [], bloques = []; // un bloque por movimiento y lado, para la barra de avance
 
 // ---------- inicio ----------
-const minutos = r => Math.round(armarSesion(RUTINAS[r]).reduce((s, p) => s + p.dur, 0) / 60);
+const minutos = r => Math.round(armarSesion(RUTINAS[r].movs).reduce((s, p) => s + p.dur, 0) / 60);
 function opciones(caja, nombre, lista, alElegir) {
   for (const [v, texto] of lista) {
-    const l = nuevo('label'), r = nuevo('input'); Object.assign(r, { type: 'radio', name: nombre, value: v, id: nombre + '-' + v }); r.onchange = () => alElegir(v); l.append(r, texto); caja.append(l);
+    const l = nuevo('label'), r = nuevo('input'); Object.assign(r, { type: 'radio', name: nombre, value: v, id: nombre + '-' + v }); r.onchange = () => alElegir(v); l.append(r, ...[].concat(texto).map(t => nuevo('span', t))); caja.append(l);
   }
 }
-opciones($('rutinas'), 'rutina', [['corta', `Corta, ${minutos('corta')} min`], ['completa', `Completa, ${minutos('completa')} min`]], ponerRutina);
+opciones($('rutinas'), 'rutina', Object.entries(RUTINAS).map(([k, r]) => [k, [r.nombre, minutos(k) + ' min']]), ponerRutina);
 opciones($('modos'), 'modo', MODOS, ponerModo);
 function ponerRutina(v) {
   st.rutina = v; guardar('rutina', v); $('rutina-' + v).checked = true;
-  PASOS = armarSesion(RUTINAS[v]); bloques = [];
+  const { movs, despedida } = RUTINAS[v]; $('despedida').textContent = despedida;
+  PASOS = armarSesion(movs); bloques = [];
   PASOS.forEach((p, i) => { if (p.tipo !== 'resp') bloques.push({ desde: i, dur: 0 }); bloques.at(-1).dur += p.dur; p.b = bloques.length - 1; });
   $('avance').replaceChildren(...bloques.map(() => nuevo('i')));
   $('lista').replaceChildren(...GRUPOS.map(g => {
-    const fila = nuevo('div'), movs = RUTINAS[v].filter(m => m.grupo === g); fila.className = movs.length === 1 ? 'unica' : '';
-    fila.append(nuevo('span', g), ...movs.map(m => { const b = nuevo('button', m.nombre); b.dataset.id = m.id; b.onclick = () => elegir(m); return b; })); return fila;
+    const fila = nuevo('div'), suyos = movs.filter(m => m.grupo === g); fila.className = 'de' + suyos.length;
+    fila.append(nuevo('span', g), ...suyos.map(m => { const b = nuevo('button', m.nombre); b.dataset.id = m.id; b.onclick = () => elegir(m); return b; })); return fila;
   }));
-  elegir(RUTINAS[v].includes(st.elegido) && st.elegido.grupo ? st.elegido : RUTINAS[v][0]);
+  elegir(movs.includes(st.elegido) && st.elegido.grupo ? st.elegido : movs[0]);
 }
 function elegir(mov) {
   st.elegido = mov; st.muestra = 0; st.giro = 0;
@@ -54,7 +55,7 @@ function mostrar(v) {
 }
 
 // ---------- la sesión ----------
-const voces = () => [...new Set([...PASOS.map(p => p.voz), 'fin'])];
+const voces = () => [...new Set([...PASOS.map(p => p.voz), RUTINAS[st.rutina].fin])];
 async function empezar() {
   sonido.abrir();
   if (sonido.modo === 'elena') {
@@ -87,7 +88,7 @@ function correr(si) {
   if (!si) sonido.pausa();
   else if (!antes && st.vista === 'sesion' && st.i < PASOS.length) { sonido.abrir(); const p = PASOS[st.i]; if (p.tipo === 'resp' ? sonido.modo === 'sonidos' || st.t < .5 : st.t < 2) sonido.paso(p, p.dur - st.t); }
 }
-function terminar() { correr(false); mostrar('final'); sonido.fin(); pantallaPrendida(false); }
+function terminar() { correr(false); mostrar('final'); sonido.fin(RUTINAS[st.rutina].fin); pantallaPrendida(false); }
 function salir() { const { mov } = PASOS[Math.min(st.i, PASOS.length - 1)]; correr(false); mostrar('inicio'); elegir(mov.grupo ? mov : PASOS[0].mov); pantallaPrendida(false); }
 
 $('empezar').onclick = empezar;
@@ -162,4 +163,4 @@ ponerRutina(RUTINAS[leer('rutina')] ? leer('rutina') : 'corta');
 if (!pintar) avisar('Este navegador no puede dibujar la figura.');
 if (!grabando) requestAnimationFrame(t => { ultimo = t; cuadro(t); });
 // para las pruebas y las fotos: ir a un segundo de un movimiento, contando desde que empieza
-window.prueba = { st, ir, correr, sonido, pasos: () => PASOS, irA(id, s) { if (st.rutina !== 'completa') ponerRutina('completa'); mostrar('sesion'); let i = PASOS.findIndex(p => p.mov.id === id); while (s >= PASOS[i].dur) s -= PASOS[i++].dur; ir(i); st.t = s; clave = 'sesion' + PASOS[i].mov.id; cambioEn = -1e4; dibujar(0); } };
+window.prueba = { st, ir, correr, sonido, pasos: () => PASOS, irA(id, s) { const r = id.startsWith('g-') ? 'gimnasio' : 'completa'; if (st.rutina !== r) ponerRutina(r); mostrar('sesion'); let i = PASOS.findIndex(p => p.mov.id === id); while (s >= PASOS[i].dur) s -= PASOS[i++].dur; ir(i); st.t = s; clave = 'sesion' + PASOS[i].mov.id; cambioEn = -1e4; dibujar(0); } };

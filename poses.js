@@ -138,3 +138,21 @@ export const talonAire = cintura(cambia(pasoAtras, { pelvis: { p: [0, .745, .07]
 // Cierre: manos en la cintura, peso apenas atrás
 export const enCintura = cintura(dePie);
 export const pesoAtras = cintura(cambia(dePie, { pelvis: { p: [0, .862, .045], r: [-7, 0, 0] }, lumbar: [-9, 0, 0], dorsal: [-9, 0, 0], pecho: [-4, 0, 0], cuello: [2, 0, 0], cabeza: [0, 0, 0] }));
+
+// ---- Gimnasio: todo de pie y en movimiento ----
+// Las manos cruzadas sobre el pecho, pegadas al torso: giran con él
+const abrazado = p => { const t = esqueleto(p).torax, v = ([x, y, z]) => [0, 1, 2].map(i => t.x[i] * x + t.y[i] * y + t.z[i] * z), en = q => punto(t, q);
+  return cambia(p, { manoI: { p: en([-.020, -.105, .150]), polo: v([.55, -1, .55]), d: v([-1, .34, -.42]), n: v([-.35, .2, 1]), c: .34 }, manoD: { p: en([.020, -.145, .182]), polo: v([-.55, -1, .55]), d: v([1, .34, -.50]), n: v([.35, .2, 1]), c: .34 } }); };
+// Abrazos
+export const brazosAbiertos = cambia(dePie, { dorsal: [-6, 0, 0], pecho: [-4, 0, 0], cuello: [4, 0, 0], cabeza: [2, 0, 0], ...pares({ hombro: [0, -.03], mano: { p: [.62, 1.31, -.13], polo: [0, -1, -.25], d: [1, .05, -.18], n: [0, .15, -1], c: .08 } }) });
+export const abrazo = abrazado(cambia(dePie, { dorsal: [9, 0, 0], pecho: [7, 0, 0], cuello: [4, 0, 0], cabeza: [2, 0, 0], hombroI: [0, .035], hombroD: [0, .035] }));
+// Giros
+export const cruzada = abrazado(cambia(dePie, { hombroI: [0, .02], hombroD: [0, .02] }));
+export const girada = abrazado(cambia(dePie, { pelvis: { p: [0, .866, 0], r: [0, -4, 0] }, lumbar: [0, -8, 0], dorsal: [0, -26, 0], pecho: [0, -14, 0], cuello: [0, -4, 0], cabeza: [0, -4, 0], hombroI: [0, .02], hombroD: [0, .02] }));
+// Bisagra: la cadera va atrás y la espalda queda larga
+export const bisagra = cintura(cambia(dePie, { pelvis: { p: [0, .805, -.165], r: [62, 0, 0] }, cuello: [-10, 0, 0], cabeza: [-8, 0, 0] }));
+// Paso atrás con el pie derecho
+export const pasoLargo = cintura(cambia(dePie, { pelvis: { p: [0, .690, -.235], r: [-3, 0, 0] }, lumbar: [0, 0, 0], pieD: { p: [-.105, .156, -.735], polo: [0, 0, 1], d: [0, -.80, 1], n: [0, 1, .8] } }));
+// Sentadilla
+export const piesAnchos = cambia(dePie, { pelvis: { p: [0, .862, 0] }, ...pares({ pie: { p: [.165, .073, 0], polo: [.35, 0, 1], d: [.36, 0, 1], n: [0, 1, 0] } }) });
+export const sentadilla = cambia(piesAnchos, { pelvis: { p: [0, .500, -.255], r: [38, 0, 0] }, lumbar: [0, 0, 0], cuello: [-12, 0, 0], cabeza: [-10, 0, 0], ...pares({ hombro: [0, .02], mano: { p: [.150, .930, .470], polo: [.6, -1, -.2], d: [-.05, .05, 1], n: [.3, 1, 0], c: .12 } }) });

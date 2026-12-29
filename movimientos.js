@@ -1,13 +1,13 @@
-// Los doce movimientos y el cierre: qué se hace en cada respiración, desde dónde se mira, qué zona trabaja y qué se dice.
+// Los doce movimientos de la mañana y el cierre: qué se hace en cada respiración, desde dónde se mira, qué zona trabaja y qué se dice.
 // {lado}, {lada}, {otro} y {otra} se cambian por derecho/derecha, izquierdo/izquierda.
 import * as P from './poses.js';
 
 // Una respiración: a qué pose va al inhalar y al exhalar, qué se lee, qué dice Elena y qué flechas muestra.
-const R = (inh, exh, tIn, tEx, vIn = 'Inhalá.', vEx = 'Exhalá.', flechas = {}) => ({ inh, exh, tIn, tEx, vIn: vIn || 'Inhalá.', vEx: vEx || 'Exhalá.', flechas });
+export const R = (inh, exh, tIn, tEx, vIn = 'Inhalá.', vEx = 'Exhalá.', flechas = {}) => ({ inh, exh, tIn, tEx, vIn: vIn || 'Inhalá.', vEx: vEx || 'Exhalá.', flechas });
 const QUEDATE = ['Quedate ahí', 'Quedate ahí. Inhalá.'], ULTIMA = ['La última. Inhalá.', 'Y exhalá.'];
 const espejo = pts => pts.map(([x, y]) => [-x, y]);
-const simetrico = pts => [...pts, ...espejo(pts.filter(q => q[0])).reverse()]; // se escribe la mitad izquierda, del centro al centro
-const dosLados = (cara, pts) => [{ cara, pts }, { cara, pts: espejo(pts) }];
+export const simetrico = pts => [...pts, ...espejo(pts.filter(q => q[0])).reverse()]; // se escribe la mitad izquierda, del centro al centro
+export const dosLados = (cara, pts) => [{ cara, pts }, { cara, pts: espejo(pts) }];
 
 // Las zonas se dibujan sobre el cuerpo de pie, visto de atrás o de frente: metros desde la cadera, +x es la izquierda.
 export const MOVIMIENTOS = [
@@ -206,9 +206,3 @@ export const MOVIMIENTOS = [
     ],
   },
 ];
-export const GRUPOS = ['Arriba', 'Espalda', 'Cadera', 'Piernas'];
-// La corta es el primero de cada grupo; las dos terminan con el cierre.
-export const RUTINAS = {
-  corta: MOVIMIENTOS.filter((m, i) => !m.grupo || MOVIMIENTOS.findIndex(x => x.grupo === m.grupo) === i),
-  completa: MOVIMIENTOS,
-};

@@ -31,12 +31,15 @@ h1{position:fixed;left:20px;top:max(14px,env(safe-area-inset-top));font-size:32p
 #lista div{display:grid;grid-template-columns:62px repeat(3,1fr);gap:6px;align-items:stretch}
 #lista div>span{align-self:center;font-size:14px;color:var(--suave)}
 #lista button{min-height:46px;padding:4px 6px;border-radius:12px;background:var(--caja);font-size:14px;line-height:1.15;text-wrap:balance}
-#lista .unica button{grid-column:2/-1}
+#lista .de1 button{grid-column:2/-1}
+#lista .de2{grid-template-columns:62px repeat(2,1fr)}
 #lista button[aria-pressed=true]{background:#33241c;color:#ffc09b;box-shadow:inset 0 0 0 1.5px var(--naranja)}
 #detalle{font-size:15px;color:var(--suave);min-height:1.4em}
 fieldset{border:0;margin:0;padding:4px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--caja);border-radius:14px}
 legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 fieldset label{position:relative;display:grid;place-items:center;min-height:44px;border-radius:11px;cursor:pointer}
+#rutinas label{align-content:center;min-height:52px;line-height:1.2}
+#rutinas span+span{font-size:13px;font-weight:400;opacity:.75}
 fieldset input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
 fieldset label:has(:checked){background:var(--elegido);color:var(--enElegido);font-weight:620}
 fieldset label:has(:focus-visible){outline:3px solid var(--verde);outline-offset:2px}
@@ -74,4 +77,4 @@ nav{display:flex;align-items:center;gap:26px;margin-top:6px}
   #figura{-webkit-mask-image:linear-gradient(#000 80%,transparent 99%),linear-gradient(90deg,#000 82%,transparent 99%);mask-image:linear-gradient(#000 80%,transparent 99%),linear-gradient(90deg,#000 82%,transparent 99%);-webkit-mask-composite:source-in;mask-composite:intersect}
 }
 @media (min-aspect-ratio:1/1) and (max-height:480px){#inicio{gap:6px}#detalle{display:none}fieldset label{min-height:40px}#lista button{min-height:40px}.grande{min-height:44px}main{padding-block:8px}}
-@media (max-width:350px){fieldset label{font-size:15px}#lista div{grid-template-columns:54px repeat(3,1fr)}#lista button{font-size:12.5px;padding:4px 2px}}
+@media (max-width:350px){fieldset label{font-size:15px}#lista div{grid-template-columns:54px repeat(3,1fr)}#lista .de2{grid-template-columns:54px repeat(2,1fr)}#lista button{font-size:12.5px;padding:4px 2px}}
